@@ -1,0 +1,22 @@
+{
+  "name": "project-docs-skill",
+  "version": "0.1.0",
+  "description": "Install the docs-manager skill and its documentation templates into the current project.",
+  "license": "UNLICENSED",
+  "bin": {
+    "project-docs-skill": "bin/cli.cjs"
+  },
+  "files": [
+    "bin/cli.cjs",
+    "skills/docs-manager",
+    "examples",
+    "!**/__pycache__/**",
+    "!**/*.pyc"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/install.test.cjs"
+  }
+}
