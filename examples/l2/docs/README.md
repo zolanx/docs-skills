@@ -9,6 +9,6 @@
 - [开发环境](development/setup.md)
 - [领域语言与决策](agents/domain.md)
 - [工作项](agents/issue-tracker.md)
-- [决策索引](decisions/README.md)
+- [架构决策总览](adr/README.md)
 
 新增主题时在此处或对应的子索引添加链接。

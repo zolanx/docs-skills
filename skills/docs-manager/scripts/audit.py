@@ -6,7 +6,7 @@ import argparse
 import re
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
-from init import CONFIG, INDEX, LEVELS, VERSION, required, settings
+from init import ADR_OVERVIEW, CONFIG, INDEX, LEVELS, VERSION, layout, required, settings
 
 LINK = re.compile(r'(!?)\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+"[^"]*")?\s*\)')
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -38,7 +38,8 @@ def audit(root, level):
     else:
         findings.append(f"缺少 {CONFIG}")
         level = level or "L1"
-    paths = {root / name for name in required(level)}
+    aliases = layout(root)
+    paths = {root / aliases.get(name, name) for name in required(level)}
     for path in sorted(paths):
         if not path.is_file():
             findings.append(f"缺少 {path.relative_to(root)}")
@@ -75,7 +76,14 @@ def audit(root, level):
                     findings.append(f"断链或越界 {name}:{number} → {url}")
                 elif not image:
                     edges.add(target / "README.md" if target.is_dir() else target)
-    pending = [(root / INDEX).resolve()]
+    overview = (root / ADR_OVERVIEW).resolve()
+    index = (root / INDEX).resolve()
+    if overview in graph and overview not in graph.get(index, set()):
+        findings.append(f"请在 {INDEX} 链接架构决策总览 {ADR_OVERVIEW}")
+    for page in sorted(graph):
+        if page.parent == overview.parent and page.name != "README.md" and page not in graph.get(overview, set()):
+            findings.append(f"架构决策总览未登记 {page.relative_to(root)}")
+    pending = [index]
     seen = set()
     while pending:
         page = pending.pop()
@@ -85,9 +93,9 @@ def audit(root, level):
     for page in sorted(graph.keys() - seen):
         if page.is_relative_to(root / "docs"):
             findings.append(f"索引不可达 {page.relative_to(root)}")
-    agents = root / "AGENTS.md"
+    agents = root / aliases.get("AGENTS.md", "AGENTS.md")
     if agents.is_file() and (root / INDEX).resolve() not in graph.get(agents.resolve(), set()):
-        findings.append("请在 AGENTS.md 添加指向 docs/README.md 的 Markdown 链接")
+        findings.append(f"请在 {agents.name} 添加指向 docs/README.md 的 Markdown 链接")
     print(f"{level} · v{VERSION} · {len(graph)} 份文档 · {len(findings)} 项待处理")
     for finding in findings:
         print("-", finding)

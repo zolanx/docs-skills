@@ -19,8 +19,33 @@ test('项目安装、重复执行和本地修改保护', t => {
   for (const file of ['scripts/init.py', 'scripts/audit.py', 'templates/project/AGENTS.md']) {
     assert.ok(fs.existsSync(path.join(skill, file)));
   }
+  for (const name of ['ask-zolan', 'docs-init', 'docs-audit', 'docs-sync', 'docs-migrate', 'docs-upgrade']) {
+    const entry = path.join(project, '.agents/skills', name, 'SKILL.md');
+    const body = fs.readFileSync(entry, 'utf8');
+    assert.ok(body.includes('name: ' + name));
+    for (const [, link] of body.matchAll(/\]\((\.\.\/[^)]+)\)/g)) {
+      assert.ok(fs.existsSync(path.resolve(path.dirname(entry), link)), link);
+    }
+  }
   const entry = path.join(skill, 'SKILL.md');
   fs.writeFileSync(entry, '项目自定义');
   assert.equal(run('install').status, 1);
   assert.equal(fs.readFileSync(entry, 'utf8'), '项目自定义');
+});
+
+test('套件预检在写入前发现冲突，保留已有 Matt 技能', t => {
+  const project = fs.mkdtempSync(path.join(os.tmpdir(), 'docs-matt-'));
+  t.after(() => fs.rmSync(project, { recursive: true, force: true }));
+  const skills = path.join(project, '.agents/skills');
+  for (const name of ['ask-matt', 'docs-upgrade']) {
+    fs.mkdirSync(path.join(skills, name), { recursive: true });
+    fs.writeFileSync(path.join(skills, name, 'SKILL.md'), name);
+  }
+  const cli = path.resolve(__dirname, '../bin/cli.cjs');
+  const run = () => spawnSync(process.execPath, [cli, 'install'], { cwd: project });
+  assert.equal(run().status, 1);
+  assert.deepEqual(fs.readdirSync(skills).sort(), ['ask-matt', 'docs-upgrade']);
+  fs.renameSync(path.join(skills, 'docs-upgrade'), path.join(project, 'backup'));
+  assert.equal(run().status, 0);
+  assert.equal(fs.readFileSync(path.join(skills, 'ask-matt/SKILL.md'), 'utf8'), 'ask-matt');
 });

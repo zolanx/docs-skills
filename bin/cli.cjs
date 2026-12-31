@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const source = path.resolve(__dirname, '../skills/docs-manager');
+const source = path.resolve(__dirname, '../skills');
 const usage = '在目标项目根目录运行 project-docs-skill install';
 
 function matchesSource(folder, installed) {
@@ -21,31 +21,43 @@ function install() {
   const project = process.cwd();
   const agents = path.join(project, '.agents');
   const skills = path.join(agents, 'skills');
-  const target = path.join(skills, 'docs-manager');
-  for (const folder of [agents, skills, target]) {
+  const names = fs.readdirSync(source).filter(name =>
+    fs.existsSync(path.join(source, name, 'SKILL.md'))
+  );
+  // Publish the router last so a retry can finish an interrupted install.
+  const suite = [...names.filter(name => name !== 'ask-zolan'), 'ask-zolan'];
+  const missing = [];
+  for (const folder of [agents, skills]) {
     if (fs.lstatSync(folder, { throwIfNoEntry: false })?.isSymbolicLink()) {
       throw new Error('请先核对链接目录的实际位置 ' + folder);
     }
   }
-  if (fs.existsSync(target)) {
-    if (!matchesSource(source, target)) {
+  for (const name of suite) {
+    const target = path.join(skills, name);
+    const stat = fs.lstatSync(target, { throwIfNoEntry: false });
+    if (!stat) {
+      missing.push(name);
+    } else if (!stat.isDirectory() || !matchesSource(path.join(source, name), target)) {
       throw new Error('已有技能内容不同，已保留原文件。请先比较差异 ' + target);
     }
-    console.log('已安装 ' + target);
-    return;
   }
 
-  fs.mkdirSync(skills, { recursive: true });
-  const stage = fs.mkdtempSync(path.join(skills, '.docs-manager-'));
-  try {
-    fs.cpSync(source, stage, { recursive: true });
-    fs.renameSync(stage, target);
-  } catch (error) {
-    fs.rmSync(stage, { recursive: true, force: true });
-    throw error;
+  if (missing.length) {
+    fs.mkdirSync(skills, { recursive: true });
+    const stage = fs.mkdtempSync(path.join(skills, '.docs-suite-'));
+    try {
+      for (const name of missing) {
+        fs.cpSync(path.join(source, name), path.join(stage, name), { recursive: true });
+      }
+      for (const name of missing) {
+        fs.renameSync(path.join(stage, name), path.join(skills, name));
+      }
+    } finally {
+      fs.rmSync(stage, { recursive: true, force: true });
+    }
   }
-  console.log('已安装 ' + target);
-  console.log('在项目新会话中输入 $docs-manager 按 L2 初始化当前项目');
+  console.log('已安装 ' + suite.join(', '));
+  console.log('在项目新会话中输入 $ask-zolan 只读检查当前项目，建议先优化哪一项');
 }
 
 const args = process.argv.slice(2);

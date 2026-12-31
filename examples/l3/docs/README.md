@@ -11,7 +11,7 @@
 - [工作项](agents/issue-tracker.md)
 - [版本记录](../CHANGELOG.md)
 - [运维手册](operations/runbook.md)
-- [决策索引](decisions/README.md)
+- [架构决策总览](adr/README.md)
 - [测试策略](development/testing.md)
 - [维护职责](governance.md)
 

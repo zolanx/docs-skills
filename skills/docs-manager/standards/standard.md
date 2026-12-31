@@ -9,19 +9,19 @@
 | 等级 | 适用场景 | 必备内容 | 验收 |
 |---|---|---|---|
 | L1 | 脚本、原型 | README.md、AGENTS.md、docs/README.md、docs/conventions.md | 新读者能运行一次、判断成功并找到维护规则 |
-| L2 | 持续维护的应用或库 | 增加 GLOSSARY.md、产品范围、架构、决策索引、开发环境、领域和任务约定 | 新贡献者能定位组件、查到决策依据、复现环境并领取任务 |
+| L2 | 持续维护的应用或库 | 增加 GLOSSARY.md、产品范围、架构、架构决策总览、开发环境、领域和任务约定 | 新贡献者能定位组件、查到决策依据、复现环境并领取任务 |
 | L3 | 多团队、独立发布或高运维要求 | 增加 CHANGELOG.md、测试策略、运维手册、维护职责 | 负责人能验证发布并演练恢复 |
 
-L2 和 L3 必须从文档索引链接到 `docs/decisions/README.md`。暂无决策时使用空索引。创建或替代 ADR 时，同步更新编号、标题链接、状态和替代关系。L1 按需启用。
+L2 和 L3 必须从 `docs/README.md` 直接链接[架构决策总览](../templates/project/docs/adr/README.md)，项目内路径为 `docs/adr/README.md`。总览先概括当前生效的选择，再按编号列出全部 ADR 的标题链接、状态、主要取舍和替代关系。暂无决策时保留空表。L1 在首次记录 ADR 时建立总览。
 
 具体路径见[项目模板](../templates/project/)。等级是最低要求。L1 出现公共 API 时也要给出契约或指向生成的契约。出现长期维护需求时升级至 L2，跨团队交接或运维责任独立时评估 L3。降级保留已有知识。
 
 ## 选择唯一维护位置
 
-1. 根 README 给出首次成功路径。AGENTS.md 引导 AI 从 docs/README.md 按任务读取。每篇有效文档都应从索引直接或间接可达。
+1. 根 README 给出首次成功路径。AGENTS.md（已有 CLAUDE.md 时可沿用该入口）引导 AI 从 docs/README.md 按任务读取。每篇有效文档都应从索引直接或间接可达。
 2. 按知识类型建目录，模块增多时再拆分。例如 `docs/product/billing/refund.md` 维护退款条件，`docs/architecture/billing/refund.md` 说明一致性边界，彼此链接。
 3. 需求的权威依据是获批的产品定义。运行事实取自实现与测试。接口有生成源时链接源文件。发现实现偏离需求时记录复现和差异，请负责人裁定。
-4. 领域术语维护在 GLOSSARY.md。难以撤销的选择写入 `docs/decisions/NNNN-topic.md`，记录背景、备选、代价与状态。已有 Matt 工作流按 `docs/agents/domain.md` 定位决策目录，避免并行维护两份。
+4. 领域术语统一维护在根目录 `GLOSSARY.md`。难以撤销的选择写入 `docs/adr/NNNN-topic.md`，记录背景、备选、代价与状态。新增、替代或调整状态时同步更新架构决策总览。
 5. 任务状态以项目选定的跟踪系统为准。本地任务用 `.scratch/<feature>/issues/`，规格用同级 spec.md。调研和交接分别放入 `.scratch/research/`、`.scratch/handoffs/`。已有跟踪规则优先，按需加入分诊标签说明。
 
 ## 编写与维护

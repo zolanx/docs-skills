@@ -1,12 +1,21 @@
 # 标准变更记录
 
+## 1.2.0 · 2026-12-31
+
+领域术语统一使用根目录 `GLOSSARY.md`，架构决策使用 `docs/adr/`。L2 和 L3 必备的[架构决策总览](templates/project/docs/adr/README.md)包含当前生效的选择和历史记录。
+
+1. 在项目副本中核对旧术语表和 `GLOSSARY-MAP.md` 引用的定义，将确认后的术语合并到 `GLOSSARY.md`。
+2. 将 `docs/decisions/` 的已有记录映射到 `docs/adr/`，保留编号和历史，逐项处理重号。更新总览、项目索引、领域约定和引用。
+3. 在副本中将配置版本设为 `1.2.0`，运行 audit。确认迁移范围后应用差异。回退时恢复原路径、导航与版本配置，保留新增内容。
+
+
 ## 1.1.0 · 2026-12-30
 
 L2 新增必备决策索引，共 11 份必备文档。L1 为 4 份，L3 为 15 份。具体 ADR 按需创建。
 
 从 1.0.0 升级时，先在项目副本中验证以下步骤。
 
-1. L2 若缺少 `docs/decisions/README.md`，复制[索引模板](templates/project/docs/decisions/README.md)。已有决策时，按编号链接原文并标出状态。沿用现有 ADR 存放位置。
+1. L2 若缺少 `docs/decisions/README.md`，复制当时的索引模板。已有决策时，按编号链接原文并标出状态。沿用现有 ADR 存放位置。
 2. L2 在 `docs/README.md` 补上 `[决策索引](decisions/README.md)`。已有入口时复用原链接。
 3. 所有等级将 `.docs-standard.json` 中的 version 改为 `1.1.0`，再用新版 audit.py 检查。通过后将对应改动应用到项目并复查。
 

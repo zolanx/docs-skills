@@ -1,14 +1,14 @@
 {
   "name": "project-docs-skill",
   "version": "0.1.0",
-  "description": "Install the docs-manager skill and its documentation templates into the current project.",
+  "description": "Install ask-zolan and the project documentation skills into the current project.",
   "license": "UNLICENSED",
   "bin": {
     "project-docs-skill": "bin/cli.cjs"
   },
   "files": [
     "bin/cli.cjs",
-    "skills/docs-manager",
+    "skills",
     "examples",
     "!**/__pycache__/**",
     "!**/*.pyc"
