@@ -19,7 +19,7 @@ Matt 工程技能按需单独安装。首次使用工程流程时运行 `$setup-
 - `$ask-zolan 规划登录迭代` 会根据需求是否明确，选择澄清、编写规格或拆任务的入口。
 - `$ask-zolan 根据登录迭代的实际改动同步文档并检查` 会串联 docs-sync 和 docs-audit。
 - 本地迭代按功能存放在 `.scratch/<feature>/spec.md` 和同级 `issues/`。新任务从 `01-topic.md` 开始，已有编号沿用。使用外部跟踪器时直接引用原工作项。
-- 领域术语统一维护在根目录 `GLOSSARY.md`。架构决策放在 `docs/adr/`，从 `docs/adr/README.md` 查看生效摘要、每条决策的取舍与替代关系。参见[架构决策总览示例](examples/line-counter/docs/adr/README.md)。
+- 领域术语统一维护在根目录 `GLOSSARY.md`。架构决策放在 `docs/adr/`，从 `docs/adr/README.md` 查看生效摘要、每条决策的取舍与替代关系。参见[架构决策总览模板](skills/docs-manager/templates/project/docs/adr/README.md)。
 
 ## 交互安装
 
@@ -90,7 +90,7 @@ npx project-docs-skill install
 
 ## 选用文档
 
-[行数统计示例](examples/line-counter/docs/README.md) 含 14 份必备文档和一条架构决策记录。需要单篇时可直接取用[模板](skills/docs-manager/templates/)。团队也可以单独使用[规范](skills/docs-manager/standards/standard.md)。
+新项目初始化时生成 [14 份必备文档](skills/docs-manager/templates/project/)。需要单篇时可直接取用[模板](skills/docs-manager/templates/)。团队也可以单独使用[规范](skills/docs-manager/standards/standard.md)。
 
 ## 手动运行
 

@@ -9,7 +9,6 @@
   "files": [
     "bin/cli.cjs",
     "skills",
-    "examples",
     "!**/__pycache__/**",
     "!**/*.pyc"
   ],

@@ -14,16 +14,20 @@ class DocumentTools(unittest.TestCase):
         self.project = Path(workspace.name) / "中文 项目"
         self.project.mkdir()
 
-    def cli(self, name, *args, code=0, root=None):
+    def cli(self, name, *args, code=0):
         result = subprocess.run(
-            [sys.executable, "-X", "utf8", BASE / "skills/docs-manager/scripts" / name, root or self.project, *args],
+            [sys.executable, "-X", "utf8", BASE / "skills/docs-manager/scripts" / name, self.project, *args],
             capture_output=True, encoding="utf8"
         )
         self.assertEqual(result.returncode, code, result.stdout + result.stderr)
         return result.stdout
 
-    def test_example(self):
-        self.cli("audit.py", root=BASE / "examples/line-counter")
+    def test_completed_project_passes_audit(self):
+        self.cli("init.py")
+        for page in self.project.rglob("*.md"):
+            body = page.read_text(encoding="utf8")
+            page.write_text(body.replace("待填写", "测试内容"), encoding="utf8")
+        self.cli("audit.py")
 
     def test_standard_layout(self):
         self.cli("init.py")
