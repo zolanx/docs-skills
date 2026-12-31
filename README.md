@@ -9,7 +9,7 @@
 | 新建项目文档或接入已有资料 | [docs-init](skills/docs-init/SKILL.md)、[docs-migrate](skills/docs-migrate/SKILL.md) |
 | 排查遗漏、失效链接或过期说明 | [docs-audit](skills/docs-audit/SKILL.md) |
 | 按代码或发布变更同步 | [docs-sync](skills/docs-sync/SKILL.md) |
-| 调整等级或规范版本 | [docs-upgrade](skills/docs-upgrade/SKILL.md) |
+| 升级文档规范 | [docs-upgrade](skills/docs-upgrade/SKILL.md) |
 | 写单篇文档或使用原有命令 | [docs-manager](skills/docs-manager/SKILL.md)，提供共享脚本、模板和规范 |
 
 ## 与 ask-matt 一起用
@@ -19,7 +19,7 @@ Matt 工程技能按需单独安装。首次使用工程流程时运行 `$setup-
 - `$ask-zolan 规划登录迭代` 会根据需求是否明确，选择澄清、编写规格或拆任务的入口。
 - `$ask-zolan 根据登录迭代的实际改动同步文档并检查` 会串联 docs-sync 和 docs-audit。
 - 本地迭代按功能存放在 `.scratch/<feature>/spec.md` 和同级 `issues/`。新任务从 `01-topic.md` 开始，已有编号沿用。使用外部跟踪器时直接引用原工作项。
-- 领域术语统一维护在根目录 `GLOSSARY.md`。架构决策放在 `docs/adr/`，从 `docs/adr/README.md` 查看生效摘要、每条决策的取舍与替代关系。参见[架构决策总览示例](examples/l3/docs/adr/README.md)。
+- 领域术语统一维护在根目录 `GLOSSARY.md`。架构决策放在 `docs/adr/`，从 `docs/adr/README.md` 查看生效摘要、每条决策的取舍与替代关系。参见[架构决策总览示例](examples/line-counter/docs/adr/README.md)。
 
 ## 交互安装
 
@@ -63,7 +63,7 @@ npm install -D "D:\Tools\project-docs-skill-0.1.0.tgz"
 npx project-docs-skill install
 ```
 
-安装目标为当前目录下的 `.agents/skills/`。重复安装会核对已有文件，遇到冲突时保留本地内容并报告路径。打开项目新会话，输入 `$docs-manager 按 L2 初始化当前项目`。已有文档时先用 `$docs-manager 只读检查当前项目`。
+安装目标为当前目录下的 `.agents/skills/`。重复安装会核对已有文件，遇到冲突时保留本地内容并报告路径。打开项目新会话，输入 `$docs-manager 初始化当前项目`。已有文档时先用 `$docs-manager 只读检查当前项目`。
 
 ## 使用技能
 
@@ -71,7 +71,7 @@ npx project-docs-skill install
 
 | 需求 | 发送给 AI 的指令 |
 |---|---|
-| 新项目 | `$docs-manager 按 L2 初始化当前项目，根据代码填写文档。` |
+| 新项目 | `$docs-manager 初始化当前项目，根据代码填写文档。` |
 | 已有项目 | `$docs-manager 只读检查现有文档，给出接入方案。` |
 | 只需要一篇 | `$docs-manager 用 API 模板补充订单查询接口，并更新索引。` |
 | 交付前 | `$docs-manager 根据本次变更同步文档并检查。` |
@@ -84,22 +84,21 @@ npx project-docs-skill install
 |---|---|
 | `.agents/skills/docs-manager/` | 共享资源与兼容入口，内含规范、模板和脚本 |
 | `AGENTS.md` | AI 协作入口，已有规则由 AI 逐项合并 |
-| `.docs-standard.json` | 当前项目等级和规范版本 |
 | `README.md`、`docs/` 等 | 当前项目的实际文档，直接在项目中维护 |
 
-项目级安装时，可将技能和文档一起纳入项目版本控制。全局安装时，各项目共用工具，分别管理文档格式版本。更新工具后，按项目需要执行 `$docs-manager upgrade`。文档格式已升级到 1.2.0。旧项目参见[升级步骤](skills/docs-manager/CHANGELOG.md)。
+项目级安装时，可将技能和文档一起纳入项目版本控制。全局安装时，各项目共用工具。更新工具后，按项目需要执行 `$docs-manager upgrade`。文档格式已升级到 2.0.0。旧项目参见[升级步骤](skills/docs-manager/CHANGELOG.md)。
 
 ## 选用文档
 
-[L1 示例](examples/l1/docs/README.md) 含 4 份必备文档。[L2 示例](examples/l2/docs/README.md) 含 11 份，包括架构决策总览。[L3 示例](examples/l3/docs/README.md) 含 15 份。需要单篇时可直接取用[模板](skills/docs-manager/templates/)。团队也可以单独使用[规范](skills/docs-manager/standards/standard.md)。
+[行数统计示例](examples/line-counter/docs/README.md) 含 14 份必备文档和一条架构决策记录。需要单篇时可直接取用[模板](skills/docs-manager/templates/)。团队也可以单独使用[规范](skills/docs-manager/standards/standard.md)。
 
 ## 手动运行
 
 在目标项目根目录执行。全局安装时，将下面脚本路径中的 `.agents/` 换为用户目录下的绝对路径。使用 Python 3.10+ 标准库。若 Windows 的 python 命令指向应用商店，可在 PowerShell 中设置 `$docsPy = "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"`，将命令开头的 python 换为 `& $docsPy`。
 
 ```powershell
-python .agents/skills/docs-manager/scripts/init.py . --level L2 --dry-run
-python .agents/skills/docs-manager/scripts/init.py . --level L2
+python .agents/skills/docs-manager/scripts/init.py . --dry-run
+python .agents/skills/docs-manager/scripts/init.py .
 python .agents/skills/docs-manager/scripts/audit.py .
 ```
 

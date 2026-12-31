@@ -15,7 +15,7 @@ description: 不知道项目该先优化哪里、如何选择文档或工程技�
 | 新建项目文档、已有项目接入规范 | 新建走 [docs-init](../docs-init/SKILL.md)，已有资料需整理走 [docs-migrate](../docs-migrate/SKILL.md) |
 | 文档缺漏、过时、链接失效 | 先 [docs-audit](../docs-audit/SKILL.md)，用户要求修复时按证据修复并复验 |
 | 代码或发布有变化、只写一篇 | 变更走 [docs-sync](../docs-sync/SKILL.md)，术语、架构决策总览等单篇走 [docs-manager](../docs-manager/SKILL.md) |
-| 变更文档等级或标准版本 | [docs-upgrade](../docs-upgrade/SKILL.md) |
+| 升级文档规范 | [docs-upgrade](../docs-upgrade/SKILL.md) |
 
 用户要求执行时，直接依照选中的技能完成授权工作，交付结果与验证证据。咨询时只给建议。组合任务只串联必要步骤，例如“同步并检查”执行 docs-sync → docs-audit。遇到旧入口按具体子任务处理，避免互相转回。
 

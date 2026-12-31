@@ -1,21 +1,27 @@
 """Create only missing project files. Existing files belong to the project."""
 import argparse
-import json
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
 VERSION = (BASE / "VERSION").read_text(encoding="utf8").strip()
-CONFIG = ".docs-standard.json"
 INDEX = "docs/README.md"
 ADR_OVERVIEW = "docs/adr/README.md"
-LEVELS = {
-    "L1": ["README.md", "AGENTS.md", INDEX, "docs/conventions.md"],
-    "L2": ["GLOSSARY.md", "docs/product/overview.md", "docs/architecture/overview.md",
-           "docs/development/setup.md", "docs/agents/domain.md", "docs/agents/issue-tracker.md",
-           ADR_OVERVIEW],
-    "L3": ["CHANGELOG.md", "docs/operations/runbook.md",
-           "docs/development/testing.md", "docs/governance.md"],
-}
+REQUIRED = (
+    "README.md",
+    "AGENTS.md",
+    INDEX,
+    "docs/conventions.md",
+    "GLOSSARY.md",
+    "docs/product/overview.md",
+    "docs/architecture/overview.md",
+    "docs/development/setup.md",
+    "docs/agents/domain.md",
+    "docs/agents/issue-tracker.md",
+    ADR_OVERVIEW,
+    "CHANGELOG.md",
+    "docs/operations/runbook.md",
+    "docs/development/testing.md",
+)
 
 
 def layout(root):
@@ -24,36 +30,18 @@ def layout(root):
     return {}
 
 
-def required(level):
-    paths = []
-    for tier, additions in LEVELS.items():
-        paths.extend(additions)
-        if tier == level:
-            return paths
-    raise ValueError("未知等级，请使用 L1、L2 或 L3")
-
-
-def settings(root):
-    data = json.loads((root / CONFIG).read_text(encoding="utf-8-sig"))
-    if not isinstance(data, dict) or data.get("level") not in list(LEVELS):
-        raise ValueError("配置缺少有效的 level")
-    if data.get("version") != VERSION:
-        raise ValueError(f"项目版本 {data.get('version')}，请使用匹配的工具或执行 upgrade 至 {VERSION}")
-    return data["level"]
-
-
-def render(root, level):
-    files = {CONFIG: json.dumps(dict(level=level, version=VERSION), indent=2) + "\n"}
+def render(root):
+    files = {}
     links = []
     aliases = layout(root)
-    for template in required(level):
+    for template in REQUIRED:
         name = aliases.get(template, template)
         if name == INDEX:
             continue
         body = (BASE / "templates/project" / template).read_text(encoding="utf8")
         if name == ADR_OVERVIEW and any((root / "docs/adr").glob("[0-9]*.md")):
             body = body.replace("暂无生效的架构决策。", "待填写已有决策的生效摘要和记录表。")
-        if name == "AGENTS.md" and level != "L1":
+        if name == "AGENTS.md":
             body += (
                 "\n## Agent skills\n"
                 "\n### Issue tracker\n\n见 [工作项](docs/agents/issue-tracker.md)。\n"
@@ -69,17 +57,10 @@ def render(root, level):
     return files
 
 
-def initialize(root, level, preview):
+def initialize(root, preview):
     if not root.is_dir():
         raise ValueError("请指定已存在的项目根目录")
-    if (root / CONFIG).exists():
-        current = settings(root)
-        if level and current != level:
-            raise ValueError("等级变更请通过 upgrade 核对差异")
-        level = current
-    if not level:
-        raise ValueError("首次初始化请指定 --level L1、L2 或 L3")
-    files = render(root, level)
+    files = render(root)
     for name in files:
         path = root / name
         if not path.resolve().is_relative_to(root) or path.is_symlink():
@@ -105,10 +86,9 @@ def initialize(root, level, preview):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
-    parser.add_argument("--level", choices=LEVELS)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     try:
-        initialize(args.project.resolve(), args.level, args.dry_run)
+        initialize(args.project.resolve(), args.dry_run)
     except (ValueError, OSError, RuntimeError) as exc:
         parser.exit(2, f"{exc}\n")

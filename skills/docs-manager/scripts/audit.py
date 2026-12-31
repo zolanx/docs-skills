@@ -6,7 +6,7 @@ import argparse
 import re
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
-from init import ADR_OVERVIEW, CONFIG, INDEX, LEVELS, VERSION, layout, required, settings
+from init import ADR_OVERVIEW, INDEX, REQUIRED, VERSION, layout
 
 LINK = re.compile(r'(!?)\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+"[^"]*")?\s*\)')
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -26,20 +26,12 @@ def content_lines(body):
             yield number, re.sub(r"`[^`]*`", "", line)
 
 
-def audit(root, level):
+def audit(root):
     if not root.is_dir():
         raise ValueError("请指定项目根目录")
     findings = []
-    if (root / CONFIG).exists():
-        current = settings(root)
-        if level and current != level:
-            raise ValueError("指定等级与项目配置冲突")
-        level = current
-    else:
-        findings.append(f"缺少 {CONFIG}")
-        level = level or "L1"
     aliases = layout(root)
-    paths = {root / aliases.get(name, name) for name in required(level)}
+    paths = {root / aliases.get(name, name) for name in REQUIRED}
     for path in sorted(paths):
         if not path.is_file():
             findings.append(f"缺少 {path.relative_to(root)}")
@@ -96,7 +88,7 @@ def audit(root, level):
     agents = root / aliases.get("AGENTS.md", "AGENTS.md")
     if agents.is_file() and (root / INDEX).resolve() not in graph.get(agents.resolve(), set()):
         findings.append(f"请在 {agents.name} 添加指向 docs/README.md 的 Markdown 链接")
-    print(f"{level} · v{VERSION} · {len(graph)} 份文档 · {len(findings)} 项待处理")
+    print(f"v{VERSION} · {len(graph)} 份文档 · {len(findings)} 项待处理")
     for finding in findings:
         print("-", finding)
     return int(bool(findings))
@@ -105,9 +97,8 @@ def audit(root, level):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("project", type=Path)
-    parser.add_argument("--level", choices=LEVELS)
     args = parser.parse_args()
     try:
-        sys.exit(audit(args.project.resolve(), args.level))
+        sys.exit(audit(args.project.resolve()))
     except (OSError, ValueError, RuntimeError) as exc:
         parser.exit(2, f"{exc}\n")
