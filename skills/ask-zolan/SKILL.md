@@ -21,7 +21,8 @@ description: 不知道项目该先优化哪里、如何选择文档或工程技�
 
 ## 与 Matt 配合
 
-1. 读取项目 Agent skills 配置和实际可用的 ask-matt/SKILL.md。首次使用 Matt 工程流程时核对 setup-matt-pocock-skills 的前置要求。缺少配置时给出该入口和项目路径 `GLOSSARY.md` 和 `docs/adr/`。
-2. 按本机版本匹配候选。架构优化查 improve-codebase-architecture，故障查 diagnosing-bugs，需求澄清查 grill-with-docs，迭代规划查 to-spec 与 to-tickets，实施查 implement 或 implement-spec。跨阶段或目标模糊时按 ask-matt 的选择规则定位第一步。
-3. 核对候选的 SKILL.md 和调用策略。允许自动调用且用户已要求执行时直接执行。仅限用户触发时，给一条可复制的 `$技能名 具体任务`，带上相关文件或任务编号。缺少候选时说明缺项，仍完成可独立执行的文档工作。仅安装本套件也能使用全部文档流程。
-4. 遵循 docs/agents/issue-tracker.md。使用本地 Markdown 时，按功能复用 `.scratch/<feature>/spec.md` 和同级 `issues/`，跨功能迭代通过现有跟踪器或链接聚合。外部跟踪器保留原编号和状态。工程完成且需要同步时将实际变更和验收证据交给 docs-sync。
+1. 先查 Matt 工程技能是否已安装：项目 `.agents/skills/ask-matt/SKILL.md` 或全局可用技能中有 `ask-matt` 即可。未安装时推荐运行 `npx skills@latest add mattpocock/skills`，装完运行 `$setup-matt-pocock-skills`；说明文档流程仍可独立完成，继续当前任务。
+2. 已安装时读取项目 Agent skills 配置和实际可用的 ask-matt/SKILL.md。首次使用 Matt 工程流程时核对 setup-matt-pocock-skills 的前置要求。缺少配置时给出该入口和项目路径 `GLOSSARY.md` 和 `docs/adr/`。
+3. 按本机版本匹配候选。架构优化查 improve-codebase-architecture，故障查 diagnosing-bugs，需求澄清查 grill-with-docs，迭代规划查 to-spec 与 to-tickets，实施查 implement 或 implement-spec。跨阶段或目标模糊时按 ask-matt 的选择规则定位第一步。
+4. 核对候选的 SKILL.md 和调用策略。允许自动调用且用户已要求执行时直接执行。仅限用户触发时，给一条可复制的 `$技能名 具体任务`，带上相关文件或任务编号。缺少候选时说明缺项，仍完成可独立执行的文档工作。仅安装本套件也能使用全部文档流程。
+5. 遵循 docs/agents/issue-tracker.md。使用本地 Markdown 时，按功能复用 `.scratch/<feature>/spec.md` 和同级 `issues/`，跨功能迭代通过现有跟踪器或链接聚合。外部跟踪器保留原编号和状态。工程完成且需要同步时将实际变更和验收证据交给 docs-sync。

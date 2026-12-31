@@ -14,7 +14,13 @@
 
 ## 与 ask-matt 一起用
 
-Matt 工程技能按需单独安装。首次使用工程流程时运行 `$setup-matt-pocock-skills`，核对已有任务系统、分诊标签和领域目录。沿用项目的任务系统和分诊标签。仅限用户触发的工程技能由 ask-zolan 给出下一条命令。
+Matt 工程技能按需单独安装。未安装时运行以下命令：
+
+```sh
+npx skills@latest add mattpocock/skills
+```
+
+装好后首次使用工程流程时运行 `$setup-matt-pocock-skills`，核对已有任务系统、分诊标签和领域目录。沿用项目的任务系统和分诊标签。仅限用户触发的工程技能由 ask-zolan 给出下一条命令。
 
 - `$ask-zolan 规划登录迭代` 会根据需求是否明确，选择澄清、编写规格或拆任务的入口。
 - `$ask-zolan 根据登录迭代的实际改动同步文档并检查` 会串联 docs-sync 和 docs-audit。
