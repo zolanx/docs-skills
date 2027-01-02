@@ -1,16 +1,30 @@
 # docs-skills
 
-在目标项目的新会话里输入 `$ask-zolan 我不知道该先优化哪里，先只读检查，给我一个最值得做的动作。`
+在目标项目的新会话里输入 `$ask-zolan 我想让订单支持保存草稿`，从需求确认开始。直接输入 `$docs-requirements 确认订单草稿需求` 使用同一访谈流程。
 
 [ask-zolan](skills/ask-zolan/SKILL.md) 根据项目现状选择技能。明确任务时也能直接调用下列入口。
 
 | 场景 | 技能 |
 |---|---|
+| 目标、范围、验收访谈 | [docs-requirements](skills/docs-requirements/SKILL.md) |
+| 状态、字段、校验与双向联动 | [docs-functional](skills/docs-functional/SKILL.md) |
+| 数据、接口、事务与恢复 | [docs-design](skills/docs-design/SKILL.md) |
+| 系统边界与架构决策 | [docs-architecture](skills/docs-architecture/SKILL.md) |
+| 评审指定方案与跨视角一致性 | [docs-review](skills/docs-review/SKILL.md) |
 | 新建项目文档或接入已有资料 | [docs-init](skills/docs-init/SKILL.md)、[docs-migrate](skills/docs-migrate/SKILL.md) |
 | 排查遗漏、失效链接或过期说明 | [docs-audit](skills/docs-audit/SKILL.md) |
 | 按代码或发布变更同步 | [docs-sync](skills/docs-sync/SKILL.md) |
 | 升级文档规范 | [docs-upgrade](skills/docs-upgrade/SKILL.md) |
 | 写单篇文档或使用原有命令 | [docs-manager](skills/docs-manager/SKILL.md)，提供共享脚本、模板和规范 |
+
+## 组合阶段
+
+- `$ask-zolan 从需求确认到详细设计梳理订单草稿并评审` 依次确认需求、分析业务、编写设计、评审。涉及系统边界时补充架构设计。
+- `$ask-zolan 继续订单草稿设计` 从工作项和现有页面恢复未决事项。
+- `$ask-zolan 根据现有代码还原订单三视角文档` 从实现与测试还原技术契约和业务行为，单列缺乏依据的产品目标。
+- `$docs-audit 仅凭文档能否重建订单提交？` 按[重建检查](skills/docs-manager/standards/rebuild.md)推演并报告缺口。
+
+按[领域工作流](skills/docs-manager/standards/workflow.md)维护 `docs/product/`、`docs/functional/` 和 `docs/design/`。在 `docs/README.md` 按领域链接已有页面。每次迭代调用 `$docs-sync` 核对变更，按需更新受影响的视角。
 
 ## 与 ask-matt 一起用
 
@@ -41,7 +55,7 @@ npx skills@latest add zolanx/docs-skills
 npx skills@latest add "D:\Develop\Project\docs-skills"
 ```
 
-1. 选择本仓库全部 7 个技能并安装在同一范围。工具选择 Codex。
+1. 选择本仓库全部 12 个技能并安装在同一范围。工具选择 Codex。
 2. 在 **Installation scope** 用方向键选择 **Project** 或 **Global**，按回车确认。
 3. 确认安装后，在目标项目的新会话中调用 `$ask-zolan`。
 
@@ -92,7 +106,7 @@ npx project-docs-skill install
 | `AGENTS.md` | AI 协作入口，已有规则由 AI 逐项合并 |
 | `README.md`、`docs/` 等 | 当前项目的实际文档，直接在项目中维护 |
 
-项目级安装时，可将技能和文档一起纳入项目版本控制。全局安装时，各项目共用工具。更新工具后，按项目需要执行 `$docs-manager upgrade`。文档格式已升级到 2.0.0。旧项目参见[升级步骤](skills/docs-manager/CHANGELOG.md)。
+项目级安装时，可将技能和文档一起纳入项目版本控制。全局安装时，各项目共用工具。更新工具后，按项目需要执行 `$docs-manager upgrade`。文档格式已升级到 2.2.0。旧项目参见[升级步骤](skills/docs-manager/CHANGELOG.md)。
 
 ## 选用文档
 

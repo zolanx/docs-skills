@@ -16,10 +16,22 @@ test('项目安装、重复执行和本地修改保护', t => {
   assert.equal(run('install').status, 0);
   assert.equal(run('install').status, 0);
   assert.deepEqual(fs.readdirSync(project), ['.agents']);
-  for (const file of ['scripts/init.py', 'scripts/audit.py', 'templates/project/AGENTS.md']) {
+  for (const file of [
+    'scripts/init.py', 'scripts/audit.py', 'templates/project/AGENTS.md',
+    'templates/product.md', 'templates/functional.md', 'templates/design.md',
+    'standards/workflow.md', 'standards/rebuild.md',
+  ]) {
     assert.ok(fs.existsSync(path.join(skill, file)));
   }
-  for (const name of ['ask-zolan', 'docs-init', 'docs-audit', 'docs-sync', 'docs-migrate', 'docs-upgrade']) {
+  const stages = ['docs-requirements', 'docs-functional', 'docs-design', 'docs-architecture', 'docs-review'];
+  const router = fs.readFileSync(path.join(skill, '../ask-zolan/SKILL.md'), 'utf8');
+  for (const stage of stages) {
+    assert.ok(router.includes(`(../${stage}/SKILL.md)`), stage);
+  }
+  for (const name of [
+    'ask-zolan', 'docs-manager', 'docs-init', 'docs-audit', 'docs-sync', 'docs-migrate', 'docs-upgrade',
+    ...stages,
+  ]) {
     const entry = path.join(project, '.agents/skills', name, 'SKILL.md');
     const body = fs.readFileSync(entry, 'utf8');
     assert.ok(body.includes('name: ' + name));
